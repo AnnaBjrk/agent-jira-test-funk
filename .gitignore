@@ -1,0 +1,35 @@
+# Python virtual environments
+venv/
+.venv/
+
+# Local environment/config files
+.env
+*.env.local
+
+# Python bytecode cache files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ADK/IDE caches
+.cache/
+.mypy_cache/
+.pytest_cache/
+
+# OS cruft
+.DS_Store
+
+# Miscellaneous
+adk-samples/
+test_support_workflow.py
+
+# Build artifacts
+*.egg-info/
+
+# Local scripts
+scripts/
+Makefile
+
+# Local scripts
+scripts/
+Makefile

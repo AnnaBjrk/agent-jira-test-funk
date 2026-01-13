@@ -1,0 +1,64 @@
+# Docker Compose for local development
+#
+# This runs both services locally for development:
+# - jira-mcp-server: MCP server with JIRA tools (port 8081)
+# - webhook-handler: Webhook receiver + agent (port 8080)
+#
+# Usage:
+#   docker compose up              # Start both services
+#   docker compose up -d           # Start in background
+#   docker compose logs -f         # View logs
+#   docker compose down            # Stop and remove
+#
+# To test manually:
+#   curl http://localhost:8080/               # Health check
+#   curl http://localhost:8080/webhook/test   # Test endpoint
+
+services:
+  # MCP Server - exposes JIRA tools via MCP protocol
+  jira-mcp-server:
+    image: support-automation-mcp
+    build:
+      context: .
+      dockerfile: Dockerfile.mcp
+    container_name: jira-mcp-server
+    ports:
+      - "8081:8081"
+    env_file:
+      - .env
+    environment:
+      - MCP_PORT=8081
+      - MCP_HOST=0.0.0.0
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8081/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Webhook Handler - receives JIRA webhooks, runs agent
+  webhook-handler:
+    image: support-automation-webhook
+    build:
+      context: .
+      dockerfile: Dockerfile.cloudrun
+    container_name: webhook-handler
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    environment:
+      - PORT=8080
+      # Point to the MCP server (Docker network)
+      - JIRA_MCP_SERVER_URL=http://jira-mcp-server:8081/mcp
+    depends_on:
+      jira-mcp-server:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8080/', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s

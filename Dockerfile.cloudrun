@@ -1,0 +1,29 @@
+# Dockerfile for Cloud Run deployment
+# 
+# This runs the webhook handler that receives JIRA webhooks.
+# 
+# Build:  docker build -f Dockerfile.cloudrun -t support-automation-webhook .
+# Run:    docker run -p 8080:8080 --env-file .env support-automation-webhook
+
+FROM python:3.13-slim
+
+# Set working directory
+WORKDIR /app
+
+# Copy project files
+COPY pyproject.toml .
+COPY support_automation/ ./support_automation/
+
+# Install the package
+RUN pip install --no-cache-dir .
+
+# Cloud Run uses PORT environment variable (default 8080)
+ENV PORT=8080
+EXPOSE 8080
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python -c "import httpx; httpx.get('http://localhost:8080/', timeout=5)" || exit 1
+
+# Run the webhook server
+CMD ["python", "-m", "support_automation.webhook"]

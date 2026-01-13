@@ -1,0 +1,45 @@
+# Ignore Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+*.egg
+
+# Ignore virtual environments
+venv/
+.venv/
+env/
+
+# Ignore IDE files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Ignore git
+.git/
+.gitignore
+
+# Ignore test files (not needed in production container)
+tests/
+test_*.py
+*_test.py
+pytest.ini
+.pytest_cache/
+
+# Ignore documentation
+*.md
+docs/
+
+# Ignore the ADK samples (large, not needed for MCP server)
+adk-samples/
+
+# Ignore local development files
+.env.example
+*.log
+
+# Note: For Cloud Run webhook, we need most agent files
+# Only ignore the polling main (not used in webhook mode)
+support_automation/__main__.py

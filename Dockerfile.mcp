@@ -1,0 +1,30 @@
+# Dockerfile for MCP Server (JIRA Tools)
+#
+# This runs the FastMCP server that exposes JIRA tools.
+# The agent connects to this service via HTTP.
+#
+# Build:  docker build -f Dockerfile.mcp -t jira-mcp-server .
+# Run:    docker run -p 8081:8081 --env-file .env jira-mcp-server
+
+FROM python:3.13-slim
+
+WORKDIR /app
+
+# Copy project files
+COPY pyproject.toml .
+COPY support_automation/ ./support_automation/
+
+# Install the package
+RUN pip install --no-cache-dir .
+
+# MCP server port
+ENV MCP_PORT=8081
+ENV MCP_HOST=0.0.0.0
+EXPOSE 8081
+
+# Health check - verify the port is listening
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+    CMD python -c "import socket; s=socket.socket(); s.settimeout(5); s.connect(('localhost',8081)); s.close()" || exit 1
+
+# Run the MCP server
+CMD ["python", "-m", "support_automation.mcp_server"]
